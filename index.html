@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>ระบบจัดเตรียมงานแสดง Chumporn Sound</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  
+  <style>
+    body { font-family: 'Prompt', sans-serif; background-color: #f1f5f9; }
+    .sidebar-transition { transition: transform 0.3s ease-in-out; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- ==================== MODULE 1: LOGIN SCREEN ==================== -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-4">
+    <div class="bg-white/95 backdrop-blur-md w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
+      <div class="bg-indigo-600 p-6 text-center text-white">
+        <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl">
+          <i class="fa-solid fa-sliders"></i>
+        </div>
+        <h1 class="text-xl font-bold tracking-wide">ระบบจัดเตรียมงานแสดง</h1>
+        <p class="text-indigo-200 text-sm font-medium mt-1">Chumporn Sound</p>
+      </div>
+      
+      <div class="p-6 space-y-4" id="loginFormContainer">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Username</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400"><i class="fa-solid fa-user"></i></span>
+            <input type="text" id="loginUser" class="w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" placeholder="กรอกชื่อผู้ใช้">
+          </div>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400"><i class="fa-solid fa-lock"></i></span>
+            <input type="password" id="loginPass" class="w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" placeholder="กรอกรหัสผ่าน">
+          </div>
+        </div>
+
+        <div class="pt-2 grid grid-cols-2 gap-3">
+          <button type="button" onclick="handleLogin()" id="btnLoginOk" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-xl shadow transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i> ตกลง
+          </button>
+          <button type="button" onclick="clearLogin()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-medium py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-eraser"></i> Clear
+          </button>
+        </div>
+
+        <div class="relative flex py-2 items-center">
+          <div class="flex-grow border-t border-slate-200"></div>
+          <span class="flex-shrink mx-3 text-xs text-slate-400">หรือเข้าใช้งานสำหรับทีมงาน</span>
+          <div class="flex-grow border-t border-slate-200"></div>
+        </div>
+
+        <button type="button" onclick="loginAsGuest()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 rounded-xl shadow transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-eye"></i> ดูได้อย่างเดียว (User)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APPLICATION ==================== -->
+  <div id="mainApp" class="hidden min-h-screen flex flex-col md:flex-row">
+    
+    <header class="md:hidden bg-slate-900 text-white p-4 flex items-center justify-between sticky top-0 z-30 shadow">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-sliders text-indigo-400 text-xl"></i>
+        <span class="font-bold text-base">Chumporn Sound</span>
+      </div>
+      <button onclick="toggleSidebar()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700">
+        <i class="fa-solid fa-bars text-lg"></i>
+      </button>
+    </header>
+
+    <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-30 hidden md:hidden"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="fixed md:sticky top-0 left-0 z-40 h-screen w-64 bg-slate-900 text-slate-200 flex flex-col transform -translate-x-full md:translate-x-0 sidebar-transition shadow-xl">
+      <div class="p-5 border-b border-slate-800 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white text-xl shadow">
+          <i class="fa-solid fa-volume-high"></i>
+        </div>
+        <div>
+          <h2 class="font-bold text-white text-sm leading-tight">ระบบจัดเตรียมงานแสดง</h2>
+          <p class="text-xs text-indigo-400 font-semibold">Chumporn Sound</p>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-800/60 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span id="roleDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span id="roleLabel" class="text-xs font-medium text-slate-300">สิทธิ์: Admin</span>
+        </div>
+        <span class="text-[10px] px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30" id="syncStatus">
+          <i class="fa-solid fa-rotate fa-spin mr-1"></i>Sync
+        </span>
+      </div>
+
+      <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
+        <button onclick="switchTab('overview')" id="nav-overview" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium bg-indigo-600 text-white shadow transition">
+          <i class="fa-solid fa-calendar-check w-5 text-center"></i> ภาพรวม
+        </button>
+        <button onclick="switchTab('staff')" id="nav-staff" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <i class="fa-solid fa-users w-5 text-center"></i> บุคคล
+        </button>
+        <button onclick="switchTab('package')" id="nav-package" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <i class="fa-solid fa-boxes-stacked w-5 text-center"></i> Package
+        </button>
+        
+        <div id="adminSettingsNav" class="pt-4 mt-4 border-t border-slate-800">
+          <p class="px-4 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">ตั้งค่าระบบ</p>
+          <button onclick="openChangePasswordModal()" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+            <i class="fa-solid fa-key w-5 text-center text-amber-400"></i> เปลี่ยนรหัสผ่าน Admin
+          </button>
+        </div>
+      </nav>
+
+      <div class="p-4 border-t border-slate-800">
+        <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-rose-500/10 text-rose-400 hover:bg-rose-600 hover:text-white transition">
+          <i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ
+        </button>
+      </div>
+    </aside>
+
+    <main class="flex-1 p-4 md:p-6 lg:p-8 overflow-x-hidden">
+      
+      <!-- ==================== TAB 1: MODULE 4 ภาพรวม ==================== -->
+      <section id="tab-overview" class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <div>
+            <h1 class="text-xl md:text-2xl font-bold text-slate-800">ภาพรวมรายการจัดเตรียมงานแสดง</h1>
+            <p class="text-sm text-slate-500 mt-0.5">ตารางงาน อุปกรณ์ และทีมงาน Chumporn Sound (อัปเดต Real-time)</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="fetchRealtimeData(true)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-sm font-medium transition" title="รีเฟรชข้อมูล">
+              <i class="fa-solid fa-arrows-rotate"></i>
+            </button>
+            <button onclick="openRecordModalById('')" class="admin-only bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-sm font-medium shadow-sm transition flex items-center gap-2">
+              <i class="fa-solid fa-plus"></i> เพิ่มข้อมูลงานแสดง
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter & Sort Bar -->
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">ค้นหาตามวันที่</label>
+            <input type="date" id="filterDate" onchange="applyRecordFilters()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">ค้นหาตามเดือน</label>
+            <select id="filterMonth" onchange="applyRecordFilters()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+              <option value="">-- ทุกเดือน --</option>
+              <option value="มกราคม">มกราคม</option>
+              <option value="กุมภาพันธ์">กุมภาพันธ์</option>
+              <option value="มีนาคม">มีนาคม</option>
+              <option value="เมษายน">เมษายน</option>
+              <option value="พฤษภาคม">พฤษภาคม</option>
+              <option value="มิถุนายน">มิถุนายน</option>
+              <option value="กรกฎาคม">กรกฎาคม</option>
+              <option value="สิงหาคม">สิงหาคม</option>
+              <option value="กันยายน">กันยายน</option>
+              <option value="ตุลาคม">ตุลาคม</option>
+              <option value="พฤศจิกายน">พฤศจิกายน</option>
+              <option value="ธันวาคม">ธันวาคม</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">ค้นหาตามปี (พ.ศ.)</label>
+            <input type="text" id="filterYear" onkeyup="applyRecordFilters()" placeholder="เช่น 2569" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">ค้นหา Package</label>
+            <input type="text" id="filterPackage" onkeyup="applyRecordFilters()" placeholder="ชื่อ Package..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">จัดเรียงข้อมูลตาม</label>
+            <select id="sortRecords" onchange="applyRecordFilters()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none bg-slate-50">
+              <option value="default">ลำดับบันทึกล่าสุด</option>
+              <option value="date_asc">วันที่ (เก่า -> ใหม่)</option>
+              <option value="date_desc">วันที่ (ใหม่ -> เก่า)</option>
+              <option value="month_asc">ตามเดือน (ม.ค. -> ธ.ค.)</option>
+              <option value="duration_desc">เวลาที่ใช้ (มาก -> น้อย)</option>
+              <option value="duration_asc">เวลาที่ใช้ (น้อย -> มาก)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Records Table -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-800 text-white text-xs uppercase tracking-wider">
+                  <th class="py-3.5 px-4 text-center w-16">ลำดับ</th>
+                  <th class="py-3.5 px-4">วันเดือนปี</th>
+                  <th class="py-3.5 px-4">เวลาเริ่มต้นสิ้นสุด</th>
+                  <th class="py-3.5 px-4">package ที่เลือก</th>
+                  <th class="py-3.5 px-4 text-center">จำนวนคนที่ใช้</th>
+                  <th class="py-3.5 px-4 text-center">รายละเอียด / จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="recordsTableBody" class="divide-y divide-slate-200 text-sm">
+                <tr><td colspan="6" class="py-8 text-center text-slate-400">กำลังโหลดข้อมูล...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: MODULE 2 บุคคล (ลบตำแหน่งออก) ==================== -->
+      <section id="tab-staff" class="hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <h1 class="text-xl font-bold text-slate-800">จัดการข้อมูลบุคคล</h1>
+          <p class="text-sm text-slate-500">เพิ่มและจัดการรายชื่อบุคคลสำหรับเลือกเข้าทีมดำเนินงาน</p>
+        </div>
+
+        <div class="admin-only bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <h2 class="text-sm font-bold text-indigo-600 uppercase tracking-wide mb-4" id="staffFormTitle">
+            <i class="fa-solid fa-user-plus mr-1"></i> เพิ่มข้อมูลบุคคลใหม่
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+            <input type="hidden" id="staffId">
+            <input type="hidden" id="staffRowIndex">
+            <div class="md:col-span-2">
+              <label class="block text-sm font-medium text-slate-700 mb-1">ชื่อ</label>
+              <input type="text" id="staffName" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="ระบุชื่อบุคคล">
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="submitStaff()" id="btnSaveStaff" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-4 rounded-xl shadow transition">
+                <i class="fa-solid fa-save mr-1"></i> บันทึก
+              </button>
+              <button type="button" onclick="resetStaffForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-medium py-2.5 px-4 rounded-xl transition">
+                ล้าง
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-800 text-white text-xs uppercase tracking-wider">
+                  <th class="py-3.5 px-4 w-20 text-center">ลำดับ</th>
+                  <th class="py-3.5 px-4">ชื่อ</th>
+                  <th class="py-3.5 px-4 text-center w-36 admin-only">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="staffTableBody" class="divide-y divide-slate-200 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: MODULE 3 PACKAGE ==================== -->
+      <section id="tab-package" class="hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <h1 class="text-xl font-bold text-slate-800">จัดการข้อมูล Package เครื่องดนตรี</h1>
+          <p class="text-sm text-slate-500">กำหนดรายการ Package แยกตามหมวดหมู่</p>
+        </div>
+
+        <div class="admin-only bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <h2 class="text-sm font-bold text-indigo-600 uppercase tracking-wide mb-4" id="pkgFormTitle">
+            <i class="fa-solid fa-box-open mr-1"></i> เพิ่มข้อมูล Package ใหม่
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+            <input type="hidden" id="pkgId">
+            <input type="hidden" id="pkgRowIndex">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">ชื่อ Package</label>
+              <input type="text" id="pkgName" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="ระบุชื่อ Package">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">หมวด</label>
+              <select id="pkgCategory" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                <option value="Sound">Sound</option>
+                <option value="Light">Light</option>
+                <option value="Full Band">Full Band</option>
+                <option value="Stage">Stage</option>
+                <option value="Band Gear">Band Gear</option>
+              </select>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="submitPackage()" id="btnSavePkg" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-4 rounded-xl shadow transition">
+                <i class="fa-solid fa-save mr-1"></i> บันทึก
+              </button>
+              <button type="button" onclick="resetPackageForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-medium py-2.5 px-4 rounded-xl transition">
+                ล้าง
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-800 text-white text-xs uppercase tracking-wider">
+                  <th class="py-3.5 px-4 w-16 text-center">ลำดับ</th>
+                  <th class="py-3.5 px-4">ชื่อ Package</th>
+                  <th class="py-3.5 px-4">หมวด</th>
+                  <th class="py-3.5 px-4 text-center admin-only">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="packageTableBody" class="divide-y divide-slate-200 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== POP-UP MODAL: เพิ่ม/แก้ไข รายการจัดเตรียมงานแสดง ==================== -->
+  <div id="recordModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-5xl rounded-2xl shadow-2xl overflow-hidden my-auto max-h-[95vh] flex flex-col">
+      <div class="bg-indigo-600 px-6 py-4 text-white flex items-center justify-between shrink-0">
+        <h3 class="text-lg font-bold" id="recordModalTitle"><i class="fa-solid fa-clipboard-list mr-2"></i>เพิ่มรายการจัดเตรียมงานแสดง</h3>
+        <button onclick="closeRecordModal()" class="text-white/80 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-6 flex-1" id="recordFormContainer">
+        <input type="hidden" id="recId">
+        <input type="hidden" id="recRowIndex">
+
+        <!-- Section 1: วัน เวลา สถานที่ -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
+          <h4 class="text-sm font-bold text-indigo-700 border-b border-slate-200 pb-2">1. ข้อมูลวันเวลาและสถานที่แสดง</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">วันเดือนปี *</label>
+              <input type="date" id="recDate" onchange="updateThaiDateDisplay()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
+              <p id="thaiDatePreview" class="text-xs text-indigo-600 font-medium mt-1">กรุณาเลือกวันที่</p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">เวลาเริ่มต้น *</label>
+              <input type="time" id="recStartTime" onchange="calculateDuration()" oninput="calculateDuration()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">เวลาสิ้นสุด *</label>
+              <input type="time" id="recEndTime" onchange="calculateDuration()" oninput="calculateDuration()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">สรุปเวลาอัตโนมัติ</label>
+              <input type="text" id="recDuration" readonly class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-indigo-50 text-indigo-800 font-semibold outline-none" value="-">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">สถานที่ *</label>
+              <input type="text" id="recLocation" placeholder="ระบุสถานที่จัดงาน" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">จังหวัด *</label>
+              <select id="recProvince" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none bg-white"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Package ที่ใช้ -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
+          <h4 class="text-sm font-bold text-indigo-700 border-b border-slate-200 pb-2">2. Package ที่ใช้ (แยกตามประเภท)</h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="packageCheckboxesContainer"></div>
+        </div>
+
+        <!-- Section 3: เลือกทีมดำเนินงาน (5 ทีม) -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
+          <h4 class="text-sm font-bold text-indigo-700 border-b border-slate-200 pb-2">3. เลือกทีมดำเนินงาน (แสดงรายชื่อทั้งหมด เลือกได้จาก tick box)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3" id="staffCheckboxesContainer"></div>
+
+          <div class="bg-white p-4 rounded-xl border border-indigo-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-700 uppercase"><i class="fa-solid fa-users-gear text-indigo-600 mr-1"></i> รวมจำนวนคนและชื่อ แยกตามทีมงาน</span>
+              <span class="text-sm font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full" id="totalStaffBadge">รวมทั้งหมด: 0 คน</span>
+            </div>
+            <div id="staffSummaryDisplay" class="text-xs text-slate-600 space-y-1 leading-relaxed">
+              ยังไม่ได้เลือกทีมงาน
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-100 px-6 py-4 border-t border-slate-200 flex flex-wrap items-center justify-end gap-3 shrink-0">
+        <button type="button" onclick="submitRecord()" id="btnSaveRecord" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-6 py-2.5 rounded-xl shadow transition flex items-center gap-2">
+          <i class="fa-solid fa-floppy-disk"></i> บันทึก
+        </button>
+        <button type="button" onclick="resetRecordForm()" class="bg-amber-500 hover:bg-amber-600 text-white font-medium px-5 py-2.5 rounded-xl shadow transition flex items-center gap-2">
+          <i class="fa-solid fa-rotate-left"></i> ล้างข้อมูล
+        </button>
+        <button type="button" onclick="closeRecordModal()" class="bg-slate-500 hover:bg-slate-600 text-white font-medium px-5 py-2.5 rounded-xl shadow transition flex items-center gap-2">
+          <i class="fa-solid fa-door-open"></i> ออก
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== POP-UP MODAL: ดูรายละเอียดงานแสดง ==================== -->
+  <div id="detailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="bg-slate-800 px-6 py-4 text-white flex items-center justify-between">
+        <h3 class="text-lg font-bold"><i class="fa-solid fa-circle-info text-indigo-400 mr-2"></i>รายละเอียดการจัดเตรียมงานแสดง</h3>
+        <button onclick="closeDetailModal()" class="text-white/80 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4 text-sm" id="detailModalBody"></div>
+      <div class="bg-slate-100 px-6 py-3 border-t border-slate-200 flex justify-end">
+        <button onclick="closeDetailModal()" class="bg-slate-700 hover:bg-slate-800 text-white px-5 py-2 rounded-xl font-medium">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== POP-UP MODAL: เปลี่ยนรหัสผ่าน Admin ==================== -->
+  <div id="passwordModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+      <div class="bg-amber-500 px-6 py-4 text-white flex items-center justify-between">
+        <h3 class="text-base font-bold"><i class="fa-solid fa-key mr-2"></i>ตั้งค่าเปลี่ยนแปลงรหัสผ่าน Admin</h3>
+        <button onclick="closeChangePasswordModal()" class="text-white/80 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 space-y-4" id="passwordFormContainer">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่านเดิม *</label>
+          <input type="password" id="oldPassInput" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-amber-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Username ใหม่ (เว้นว่างหากไม่เปลี่ยน)</label>
+          <input type="text" id="newUserInput" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-amber-500" placeholder="admin">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่านใหม่ *</label>
+          <input type="password" id="newPassInput" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-amber-500">
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="submitChangePassword()" id="btnSavePass" class="bg-amber-500 hover:bg-amber-600 text-white px-5 py-2 rounded-xl font-medium">บันทึกการเปลี่ยนแปลง</button>
+          <button onclick="closeChangePasswordModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-xl font-medium">ยกเลิก</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let currentRole = null;
+  let appData = { records: [], staff: [], packages: [] };
+  let realtimeTimer = null;
+
+  const TEAMS_CONFIG = [
+    { key: 'setup', title: '1. ทีม Setup', label: 'ทีม Setup', field: 'teamSetup', boxClass: 'bg-blue-50/60 border-blue-100' },
+    { key: 'music', title: '2. ทีม นักดนตรี', label: 'ทีม นักดนตรี', field: 'teamMusic', boxClass: 'bg-purple-50/60 border-purple-100' },
+    { key: 'onsite', title: '3. ทีม On งาน', label: 'ทีม On งาน', field: 'teamOnSite', boxClass: 'bg-amber-50/60 border-amber-100' },
+    { key: 'sound_ctrl', title: '4. ทีม Control เสียง', label: 'ทีม Control เสียง', field: 'teamSoundCtrl', boxClass: 'bg-emerald-50/60 border-emerald-100' },
+    { key: 'light_ctrl', title: '5. ทีม Control ไฟ', label: 'ทีม Control ไฟ', field: 'teamLightCtrl', boxClass: 'bg-rose-50/60 border-rose-100' }
+  ];
+
+  const THAI_MONTHS = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+  const THAI_PROVINCES = [
+    "กรุงเทพมหานคร", "กระบี่", "กาญจนบุรี", "กาฬสินธุ์", "กำแพงเพชร", "ขอนแก่น", "จันทบุรี", "ฉะเชิงเทรา", "ชลบุรี", "ชัยนาท",
+    "ชัยภูมิ", "ชุมพร", "เชียงราย", "เชียงใหม่", "ตรัง", "ตราด", "ตาก", "นครนายก", "นครปฐม", "นครพนม",
+    "นครราชสีมา", "นครศรีธรรมราช", "นครสวรรค์", "นนทบุรี", "นราธิวาส", "น่าน", "บึงกาฬ", "บุรีรัมย์", "ปทุมธานี", "ประจวบคีรีขันธ์",
+    "ปราจีนบุรี", "ปัตตานี", "พระนครศรีอยุธยา", "พะเยา", "พังงา", "พัทลุง", "พิจิตร", "พิษณุโลก", "เพชรบุรี", "เพชรบูรณ์",
+    "แพร่", "ภูเก็ต", "มหาสารคาม", "มุกดาหาร", "แม่ฮ่องสอน", "ยโสธร", "ยะลา", "ร้อยเอ็ด", "ระนอง", "ระยอง",
+    "ราชบุรี", "ลพบุรี", "ลำปาง", "ลำพูน", "เลย", "ศรีสะเกษ", "สกลนคร", "สงขลา", "สตูล", "สมุทรปราการ",
+    "สมุทรสงคราม", "สมุทรสาคร", "สระแก้ว", "สระบุรี", "สิงห์บุรี", "สุโขทัย", "สุพรรณบุรี", "สุราษฎร์ธานี", "สุรินทร์", "หนองคาย",
+    "หนองบัวลำภู", "อ่างทอง", "อำนาจเจริญ", "อุดรธานี", "อุตรดิตถ์", "อุทัยธานี", "อุบลราชธานี"
+  ];
+
+  document.addEventListener('DOMContentLoaded', () => {
+    populateProvinces();
+    setupEnterKeyListeners();
+  });
+
+  function populateProvinces() {
+    const sel = document.getElementById('recProvince');
+    sel.innerHTML = THAI_PROVINCES.map(p => `<option value="${p}" ${p === 'ชุมพร' ? 'selected' : ''}>${p}</option>`).join('');
+  }
+
+  function setupEnterKeyListeners() {
+    ['loginUser', 'loginPass'].forEach(id => {
+      document.getElementById(id).addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); handleLogin(); }
+      });
+    });
+    document.getElementById('staffName').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); submitStaff(); }
+    });
+    ['pkgName', 'pkgCategory'].forEach(id => {
+      document.getElementById(id).addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); submitPackage(); }
+      });
+    });
+    document.getElementById('recordFormContainer').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) {
+        e.preventDefault();
+        submitRecord();
+      }
+    });
+    ['oldPassInput', 'newUserInput', 'newPassInput'].forEach(id => {
+      document.getElementById(id).addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); submitChangePassword(); }
+      });
+    });
+  }
+
+  // ==================== MODULE 1: LOGIN ====================
+  function handleLogin() {
+    const user = document.getElementById('loginUser').value.trim();
+    const pass = document.getElementById('loginPass').value.trim();
+    if (!user || !pass) {
+      Swal.fire('แจ้งเตือน', 'กรุณากรอก Username และ Password', 'warning');
+      return;
+    }
+    Swal.fire({ title: 'กำลังตรวจสอบสิทธิ์...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    google.script.run.withSuccessHandler(res => {
+      Swal.close();
+      if (res && res.success) {
+        enterApp('admin');
+      } else {
+        Swal.fire('เข้าสู่ระบบไม่สำเร็จ', (res && res.message) || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', 'error');
+      }
+    }).withFailureHandler(err => {
+      Swal.fire('เกิดข้อผิดพลาด', err.message || 'ไม่สามารถเชื่อมต่อระบบได้', 'error');
+    }).checkLogin(user, pass);
+  }
+
+  function clearLogin() {
+    document.getElementById('loginUser').value = '';
+    document.getElementById('loginPass').value = '';
+    document.getElementById('loginUser').focus();
+  }
+
+  function loginAsGuest() {
+    enterApp('user');
+  }
+
+  function enterApp(role) {
+    currentRole = role;
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('mainApp').classList.remove('hidden');
+
+    const adminElements = document.querySelectorAll('.admin-only');
+    if (role === 'admin') {
+      document.getElementById('roleLabel').innerText = 'สิทธิ์: Admin';
+      document.getElementById('roleDot').className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+      document.getElementById('adminSettingsNav').classList.remove('hidden');
+      adminElements.forEach(el => el.classList.remove('hidden'));
+    } else {
+      document.getElementById('roleLabel').innerText = 'สิทธิ์: User (ดูได้อย่างเดียว)';
+      document.getElementById('roleDot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+      document.getElementById('adminSettingsNav').classList.add('hidden');
+      adminElements.forEach(el => el.classList.add('hidden'));
+    }
+
+    fetchRealtimeData(true);
+    if (realtimeTimer) clearInterval(realtimeTimer);
+    realtimeTimer = setInterval(() => fetchRealtimeData(false), 15000);
+  }
+
+  function logout() {
+    if (realtimeTimer) clearInterval(realtimeTimer);
+    currentRole = null;
+    clearLogin();
+    document.getElementById('mainApp').classList.add('hidden');
+    document.getElementById('loginScreen').classList.remove('hidden');
+  }
+
+  function openChangePasswordModal() {
+    document.getElementById('oldPassInput').value = '';
+    document.getElementById('newUserInput').value = '';
+    document.getElementById('newPassInput').value = '';
+    document.getElementById('passwordModal').classList.remove('hidden');
+  }
+  function closeChangePasswordModal() {
+    document.getElementById('passwordModal').classList.add('hidden');
+  }
+  function submitChangePassword() {
+    const oldPass = document.getElementById('oldPassInput').value.trim();
+    const newUser = document.getElementById('newUserInput').value.trim();
+    const newPass = document.getElementById('newPassInput').value.trim();
+    if (!oldPass || !newPass) {
+      Swal.fire('แจ้งเตือน', 'กรุณากรอกรหัสผ่านเดิมและรหัสผ่านใหม่', 'warning');
+      return;
+    }
+    Swal.fire({ title: 'กำลังบันทึก...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    google.script.run.withSuccessHandler(res => {
+      if (res && res.success) {
+        closeChangePasswordModal();
+        Swal.fire('สำเร็จ!', res.message, 'success');
+      } else {
+        Swal.fire('ผิดพลาด', (res && res.message) || 'ไม่สามารถเปลี่ยนรหัสผ่านได้', 'error');
+      }
+    }).changeAdminPassword(oldPass, newUser, newPass);
+  }
+
+  // ==================== NAVIGATION & REAL-TIME DATA ====================
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('-translate-x-full');
+    document.getElementById('sidebarBackdrop').classList.toggle('hidden');
+  }
+
+  function switchTab(tabName) {
+    ['overview', 'staff', 'package'].forEach(t => {
+      document.getElementById('tab-' + t).classList.add('hidden');
+      const btn = document.getElementById('nav-' + t);
+      btn.classList.remove('bg-indigo-600', 'text-white', 'shadow');
+      btn.classList.add('text-slate-300', 'hover:bg-slate-800');
+    });
+    document.getElementById('tab-' + tabName).classList.remove('hidden');
+    const activeBtn = document.getElementById('nav-' + tabName);
+    activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow');
+    activeBtn.classList.remove('text-slate-300', 'hover:bg-slate-800');
+    if (window.innerWidth < 768) toggleSidebar();
+  }
+
+  function fetchRealtimeData(showLoading = false) {
+    const syncBadge = document.getElementById('syncStatus');
+    syncBadge.innerHTML = '<i class="fa-solid fa-rotate fa-spin mr-1"></i>Syncing';
+
+    google.script.run.withSuccessHandler(data => {
+      appData = {
+        records: (data && Array.isArray(data.records)) ? data.records : [],
+        staff: (data && Array.isArray(data.staff)) ? data.staff : [],
+        packages: (data && Array.isArray(data.packages)) ? data.packages : []
+      };
+      renderStaffTable();
+      renderPackageTable();
+      applyRecordFilters();
+      syncBadge.innerHTML = '<i class="fa-solid fa-check mr-1"></i>Live';
+    }).withFailureHandler(() => {
+      syncBadge.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1"></i>Retry';
+    }).getAllData();
+  }
+
+  // ==================== MODULE 2: STAFF (ไม่มีตำแหน่ง) ====================
+  function renderStaffTable() {
+    const tbody = document.getElementById('staffTableBody');
+    if (!appData.staff.length) {
+      tbody.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-slate-400">ยังไม่มีข้อมูลบุคคล</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = appData.staff.map((s, idx) => `
+      <tr class="hover:bg-slate-50 transition">
+        <td class="py-3 px-4 text-center font-medium text-slate-500">${idx + 1}</td>
+        <td class="py-3 px-4 font-semibold text-slate-800">${s.name || '-'}</td>
+        <td class="py-3 px-4 text-center space-x-1 ${currentRole !== 'admin' ? 'hidden' : ''}">
+          <button onclick="editStaffById('${s.id}')" class="px-2.5 py-1 bg-amber-100 text-amber-700 hover:bg-amber-200 rounded-lg text-xs font-medium"><i class="fa-solid fa-pen"></i></button>
+          <button onclick="confirmDelete('staff', ${s._rowIndex})" class="px-2.5 py-1 bg-rose-100 text-rose-700 hover:bg-rose-200 rounded-lg text-xs font-medium"><i class="fa-solid fa-trash"></i></button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function submitStaff() {
+    if (currentRole !== 'admin') return;
+    const name = document.getElementById('staffName').value.trim();
+    if (!name) {
+      Swal.fire('แจ้งเตือน', 'กรุณากรอกชื่อ', 'warning');
+      return;
+    }
+    const payload = {
+      id: document.getElementById('staffId').value,
+      rowIndex: document.getElementById('staffRowIndex').value,
+      name: name
+    };
+    Swal.fire({ title: 'กำลังบันทึกข้อมูล...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    google.script.run.withSuccessHandler(data => {
+      appData = data;
+      resetStaffForm();
+      renderStaffTable();
+      Swal.fire('บันทึกสำเร็จ!', 'บันทึกข้อมูลบุคคลเรียบร้อยแล้ว', 'success');
+    }).saveStaff(payload);
+  }
+
+  function editStaffById(id) {
+    const s = appData.staff.find(item => item.id === id);
+    if (!s) return;
+    document.getElementById('staffFormTitle').innerHTML = '<i class="fa-solid fa-user-pen mr-1"></i> แก้ไขข้อมูลบุคคล';
+    document.getElementById('staffId').value = s.id;
+    document.getElementById('staffRowIndex').value = s._rowIndex;
+    document.getElementById('staffName').value = s.name;
+    document.getElementById('staffName').focus();
+  }
+
+  function resetStaffForm() {
+    document.getElementById('staffFormTitle').innerHTML = '<i class="fa-solid fa-user-plus mr-1"></i> เพิ่มข้อมูลบุคคลใหม่';
+    document.getElementById('staffId').value = '';
+    document.getElementById('staffRowIndex').value = '';
+    document.getElementById('staffName').value = '';
+  }
+
+  // ==================== MODULE 3: PACKAGE ====================
+  function renderPackageTable() {
+    const tbody = document.getElementById('packageTableBody');
+    if (!appData.packages.length) {
+      tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">ยังไม่มีข้อมูล Package</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = appData.packages.map((p, idx) => `
+      <tr class="hover:bg-slate-50 transition">
+        <td class="py-3 px-4 text-center font-medium text-slate-500">${idx + 1}</td>
+        <td class="py-3 px-4 font-semibold text-slate-800">${p.name || '-'}</td>
+        <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700">${p.category || '-'}</span></td>
+        <td class="py-3 px-4 text-center space-x-1 ${currentRole !== 'admin' ? 'hidden' : ''}">
+          <button onclick="editPackageById('${p.id}')" class="px-2.5 py-1 bg-amber-100 text-amber-700 hover:bg-amber-200 rounded-lg text-xs font-medium"><i class="fa-solid fa-pen"></i></button>
+          <button onclick="confirmDelete('packages', ${p._rowIndex})" class="px-2.5 py-1 bg-rose-100 text-rose-700 hover:bg-rose-200 rounded-lg text-xs font-medium"><i class="fa-solid fa-trash"></i></button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function submitPackage() {
+    if (currentRole !== 'admin') return;
+    const name = document.getElementById('pkgName').value.trim();
+    const category = document.getElementById('pkgCategory').value;
+    if (!name) {
+      Swal.fire('แจ้งเตือน', 'กรุณากรอกชื่อ Package', 'warning');
+      return;
+    }
+    const payload = {
+      id: document.getElementById('pkgId').value,
+      rowIndex: document.getElementById('pkgRowIndex').value,
+      name: name,
+      category: category
+    };
+    Swal.fire({ title: 'กำลังบันทึกข้อมูล...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    google.script.run.withSuccessHandler(data => {
+      appData = data;
+      resetPackageForm();
+      renderPackageTable();
+      Swal.fire('บันทึกสำเร็จ!', 'บันทึกข้อมูล Package เรียบร้อยแล้ว', 'success');
+    }).savePackage(payload);
+  }
+
+  function editPackageById(id) {
+    const p = appData.packages.find(item => item.id === id);
+    if (!p) return;
+    document.getElementById('pkgFormTitle').innerHTML = '<i class="fa-solid fa-pen-to-square mr-1"></i> แก้ไขข้อมูล Package';
+    document.getElementById('pkgId').value = p.id;
+    document.getElementById('pkgRowIndex').value = p._rowIndex;
+    document.getElementById('pkgName').value = p.name;
+    document.getElementById('pkgCategory').value = p.category;
+    document.getElementById('pkgName').focus();
+  }
+
+  function resetPackageForm() {
+    document.getElementById('pkgFormTitle').innerHTML = '<i class="fa-solid fa-box-open mr-1"></i> เพิ่มข้อมูล Package ใหม่';
+    document.getElementById('pkgId').value = '';
+    document.getElementById('pkgRowIndex').value = '';
+    document.getElementById('pkgName').value = '';
+    document.getElementById('pkgCategory').value = 'Sound';
+  }
+
+  function confirmDelete(sheetName, rowIndex) {
+    Swal.fire({
+      title: 'ยืนยันการลบข้อมูล?',
+      text: 'ข้อมูลที่ลบจะไม่สามารถกู้คืนได้',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#e11d48',
+      cancelButtonColor: '#64748b',
+      confirmButtonText: 'ลบข้อมูล',
+      cancelButtonText: 'ยกเลิก'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        Swal.fire({ title: 'กำลังลบข้อมูล...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        google.script.run.withSuccessHandler(data => {
+          appData = data;
+          renderStaffTable();
+          renderPackageTable();
+          applyRecordFilters();
+          Swal.fire('ลบสำเร็จ!', 'ลบข้อมูลออกจากระบบเรียบร้อยแล้ว', 'success');
+        }).deleteRow(sheetName, rowIndex);
+      }
+    });
+  }
+
+  // ==================== MODULE 4: RECORDS & 5 TEAMS ====================
+  function toTimeInputValue(val) {
+    if (!val || val === '-') return '';
+    const match = String(val).trim().match(/^([01]?[0-9]|2[0-3]):([0-5][0-9])/);
+    if (!match) return '';
+    return `${match[1].padStart(2, '0')}:${match[2]}`;
+  }
+
+  function openRecordModalById(id) {
+    if (currentRole !== 'admin') return;
+    resetRecordForm();
+    renderModalCheckboxes();
+
+    if (id) {
+      const editData = appData.records.find(r => r.id === id);
+      if (!editData) return;
+
+      document.getElementById('recordModalTitle').innerHTML = '<i class="fa-solid fa-pen-to-square mr-2"></i>แก้ไขรายการจัดเตรียมงานแสดง';
+      document.getElementById('recId').value = editData.id;
+      document.getElementById('recRowIndex').value = editData._rowIndex;
+      
+      const isoDate = parseThaiDateToISO(editData.dateStr);
+      if (isoDate) {
+        document.getElementById('recDate').value = isoDate;
+        updateThaiDateDisplay();
+      }
+      
+      document.getElementById('recStartTime').value = toTimeInputValue(editData.startTime);
+      document.getElementById('recEndTime').value = toTimeInputValue(editData.endTime);
+      calculateDuration();
+
+      document.getElementById('recLocation').value = editData.location === '-' ? '' : editData.location;
+      if (editData.province && editData.province !== '-') {
+        document.getElementById('recProvince').value = editData.province;
+      }
+
+      const pkgMap = {
+        'Sound': editData.pkgSound,
+        'Light': editData.pkgLight,
+        'Full Band': editData.pkgFullBand,
+        'Stage': editData.pkgStage,
+        'Band Gear': editData.pkgBandGear
+      };
+      for (let cat in pkgMap) {
+        const selectedItems = String(pkgMap[cat] || '').split(',').map(s => s.trim());
+        document.querySelectorAll(`input[name="pkg_${cat}"]`).forEach(cb => {
+          if (selectedItems.includes(cb.value)) cb.checked = true;
+        });
+      }
+
+      TEAMS_CONFIG.forEach(t => {
+        const selectedNames = String(editData[t.field] || '').split(',').map(s => s.trim());
+        document.querySelectorAll(`input[name="team_${t.key}"]`).forEach(cb => {
+          if (selectedNames.includes(cb.value)) cb.checked = true;
+        });
+      });
+
+      updateStaffSummary();
+    } else {
+      document.getElementById('recordModalTitle').innerHTML = '<i class="fa-solid fa-clipboard-list mr-2"></i>เพิ่มรายการจัดเตรียมงานแสดง';
+    }
+
+    document.getElementById('recordModal').classList.remove('hidden');
+  }
+
+  function closeRecordModal() {
+    document.getElementById('recordModal').classList.add('hidden');
+  }
+
+  function resetRecordForm() {
+    document.getElementById('recId').value = '';
+    document.getElementById('recRowIndex').value = '';
+    document.getElementById('recDate').value = '';
+    document.getElementById('thaiDatePreview').innerText = 'กรุณาเลือกวันที่';
+    document.getElementById('recStartTime').value = '';
+    document.getElementById('recEndTime').value = '';
+    document.getElementById('recDuration').value = '-';
+    document.getElementById('recLocation').value = '';
+    document.getElementById('recProvince').value = 'ชุมพร';
+    
+    document.querySelectorAll('#packageCheckboxesContainer input[type="checkbox"]').forEach(cb => cb.checked = false);
+    document.querySelectorAll('#staffCheckboxesContainer input[type="checkbox"]').forEach(cb => cb.checked = false);
+    updateStaffSummary();
+  }
+
+  function formatThaiDate(isoStr) {
+    if (!isoStr) return '';
+    const parts = isoStr.split('-');
+    if (parts.length !== 3) return '';
+    const y = parseInt(parts[0], 10);
+    const m = parseInt(parts[1], 10);
+    const d = parseInt(parts[2], 10);
+    if (isNaN(y) || isNaN(m) || isNaN(d)) return '';
+    const thaiYear = y + 543;
+    const monthName = THAI_MONTHS[m - 1] || '';
+    return `${d} ${monthName} ${thaiYear}`;
+  }
+
+  function parseThaiDateToISO(thaiDateStr) {
+    if (!thaiDateStr) return '';
+    const parts = String(thaiDateStr).trim().split(/\s+/);
+    if (parts.length !== 3) return '';
+    const day = String(parseInt(parts[0], 10)).padStart(2, '0');
+    const monthIdx = THAI_MONTHS.indexOf(parts[1]);
+    if (monthIdx === -1) return '';
+    const month = String(monthIdx + 1).padStart(2, '0');
+    const year = parseInt(parts[2], 10) - 543;
+    if (isNaN(year) || isNaN(parseInt(day, 10))) return '';
+    return `${year}-${month}-${day}`;
+  }
+
+  function updateThaiDateDisplay() {
+    const val = document.getElementById('recDate').value;
+    document.getElementById('thaiDatePreview').innerText = val ? `รูปแบบแสดงผล: ${formatThaiDate(val)}` : 'กรุณาเลือกวันที่';
+  }
+
+  function calculateDuration() {
+    const start = toTimeInputValue(document.getElementById('recStartTime').value);
+    const end = toTimeInputValue(document.getElementById('recEndTime').value);
+
+    if (!start || !end) {
+      document.getElementById('recDuration').value = '-';
+      return;
+    }
+
+    const [sh, sm] = start.split(':').map(Number);
+    const [eh, em] = end.split(':').map(Number);
+
+    let startMins = sh * 60 + sm;
+    let endMins = eh * 60 + em;
+    if (endMins < startMins) endMins += 24 * 60;
+
+    const diffMins = endMins - startMins;
+    const hrs = Math.floor(diffMins / 60);
+    const mins = diffMins % 60;
+
+    let result = '';
+    if (hrs > 0) result += `${hrs} ชั่วโมง `;
+    if (mins > 0) result += `${mins} นาที`;
+    if (hrs === 0 && mins === 0) result = '0 นาที';
+
+    document.getElementById('recDuration').value = result.trim();
+  }
+
+  function renderModalCheckboxes() {
+    const categories = ['Sound', 'Light', 'Full Band', 'Stage', 'Band Gear'];
+    const pkgContainer = document.getElementById('packageCheckboxesContainer');
+    
+    pkgContainer.innerHTML = categories.map(cat => {
+      const items = appData.packages.filter(p => p.category === cat);
+      let checkboxesHtml = `
+        <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer hover:text-indigo-600">
+          <input type="checkbox" name="pkg_${cat}" value="ไม่มี" onchange="handleNoneCheckbox(this, 'pkg_${cat}')" class="rounded text-indigo-600 focus:ring-indigo-500">
+          <span class="font-medium text-slate-500">ไม่มี</span>
+        </label>
+      `;
+      items.forEach(item => {
+        checkboxesHtml += `
+          <label class="flex items-center gap-2 text-xs text-slate-800 cursor-pointer hover:text-indigo-600">
+            <input type="checkbox" name="pkg_${cat}" value="${item.name}" onchange="handleItemCheckbox(this, 'pkg_${cat}')" class="rounded text-indigo-600 focus:ring-indigo-500">
+            <span>${item.name}</span>
+          </label>
+        `;
+      });
+
+      return `
+        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+          <div class="font-bold text-xs text-slate-700 mb-2 pb-1 border-b border-slate-100 flex items-center justify-between">
+            <span>${cat}</span>
+            <span class="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded">${items.length} รายการ</span>
+          </div>
+          <div class="space-y-1.5 max-h-32 overflow-y-auto pr-1">${checkboxesHtml}</div>
+        </div>
+      `;
+    }).join('');
+
+    // แสดงรายชื่อบุคคลทั้งหมดในแต่ละทีมจาก 5 ทีม
+    const staffContainer = document.getElementById('staffCheckboxesContainer');
+    staffContainer.innerHTML = TEAMS_CONFIG.map(t => {
+      let listHtml = !appData.staff.length
+        ? `<p class="text-xs text-slate-400 italic">ยังไม่มีรายชื่อบุคคล</p>`
+        : appData.staff.map(m => `
+          <label class="flex items-center gap-2 text-xs text-slate-800 cursor-pointer hover:text-indigo-600">
+            <input type="checkbox" name="team_${t.key}" value="${m.name}" onchange="updateStaffSummary()" class="rounded text-indigo-600 focus:ring-indigo-500">
+            <span>${m.name}</span>
+          </label>
+        `).join('');
+
+      return `
+        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+          <div class="font-bold text-xs text-indigo-700 mb-2 pb-1 border-b border-slate-100">${t.title}</div>
+          <div class="space-y-1.5 max-h-40 overflow-y-auto pr-1">${listHtml}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function handleNoneCheckbox(noneCb, groupName) {
+    if (noneCb.checked) {
+      document.querySelectorAll(`input[name="${groupName}"]`).forEach(cb => {
+        if (cb !== noneCb) cb.checked = false;
+      });
+    }
+  }
+  function handleItemCheckbox(itemCb, groupName) {
+    if (itemCb.checked) {
+      const noneCb = document.querySelector(`input[name="${groupName}"][value="ไม่มี"]`);
+      if (noneCb) noneCb.checked = false;
+    }
+  }
+
+  // รวมจำนวนคนและชื่อ แยกตามทีมงาน
+  function getTeamsSelection() {
+    let totalCount = 0;
+    const perTeam = {};
+
+    TEAMS_CONFIG.forEach(t => {
+      const checked = Array.from(document.querySelectorAll(`input[name="team_${t.key}"]:checked`)).map(cb => cb.value);
+      totalCount += checked.length;
+      perTeam[t.key] = {
+        count: checked.length,
+        names: checked,
+        text: checked.length > 0 ? checked.join(', ') : '-'
+      };
+    });
+
+    return { totalCount, perTeam };
+  }
+
+  function updateStaffSummary() {
+    const { totalCount, perTeam } = getTeamsSelection();
+    const summaryLines = TEAMS_CONFIG.map(t => {
+      const info = perTeam[t.key];
+      if (info.count > 0) {
+        return `<strong>${t.label} (${info.count} คน):</strong> ${info.text}`;
+      }
+      return `<span class="text-slate-400">${t.label} (0 คน): -</span>`;
+    });
+
+    document.getElementById('totalStaffBadge').innerText = `รวมทั้งหมด: ${totalCount} คน`;
+    document.getElementById('staffSummaryDisplay').innerHTML = summaryLines.join('<br>');
+  }
+
+  function getCheckedValues(groupName) {
+    const vals = Array.from(document.querySelectorAll(`input[name="${groupName}"]:checked`)).map(cb => cb.value);
+    return vals.length > 0 ? vals.join(', ') : 'ไม่มี';
+  }
+
+  function submitRecord() {
+    if (currentRole !== 'admin') return;
+    calculateDuration();
+
+    const rawDate = document.getElementById('recDate').value;
+    const startTime = toTimeInputValue(document.getElementById('recStartTime').value);
+    const endTime = toTimeInputValue(document.getElementById('recEndTime').value);
+    const location = document.getElementById('recLocation').value.trim();
+
+    if (!rawDate || !startTime || !endTime || !location) {
+      Swal.fire('ข้อมูลไม่ครบถ้วน', 'กรุณากรอก วันเดือนปี, เวลาเริ่มต้น, เวลาสิ้นสุด และสถานที่ให้ครบถ้วน', 'warning');
+      return;
+    }
+
+    const { totalCount, perTeam } = getTeamsSelection();
+    const plainSummary = TEAMS_CONFIG.map(t => {
+      const info = perTeam[t.key];
+      return `${t.label} (${info.count} คน): ${info.text}`;
+    });
+
+    const payload = {
+      id: document.getElementById('recId').value,
+      rowIndex: document.getElementById('recRowIndex').value,
+      dateStr: formatThaiDate(rawDate) || '-',
+      startTime: startTime,
+      endTime: endTime,
+      durationStr: document.getElementById('recDuration').value || '-',
+      location: location || '-',
+      province: document.getElementById('recProvince').value || '-',
+      pkgSound: getCheckedValues('pkg_Sound'),
+      pkgLight: getCheckedValues('pkg_Light'),
+      pkgFullBand: getCheckedValues('pkg_Full Band'),
+      pkgStage: getCheckedValues('pkg_Stage'),
+      pkgBandGear: getCheckedValues('pkg_Band Gear'),
+      teamSetup: perTeam.setup.text,
+      teamMusic: perTeam.music.text,
+      teamOnSite: perTeam.onsite.text,
+      teamSoundCtrl: perTeam.sound_ctrl.text,
+      teamLightCtrl: perTeam.light_ctrl.text,
+      teamSummaryText: plainSummary.join(' | '),
+      totalStaffCount: totalCount
+    };
+
+    Swal.fire({ title: 'กำลังบันทึกลง Google Sheets...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+    google.script.run.withSuccessHandler(data => {
+      appData = data;
+      closeRecordModal();
+      applyRecordFilters();
+      Swal.fire({
+        icon: 'success',
+        title: 'บันทึกข้อมูลสำเร็จ!',
+        text: 'จัดเก็บข้อมูลลงชีท record เรียบร้อยแล้ว',
+        timer: 2000,
+        showConfirmButton: false
+      });
+    }).withFailureHandler(err => {
+      Swal.fire('บันทึกไม่สำเร็จ', err.message || 'เกิดข้อผิดพลาดในการบันทึกข้อมูล', 'error');
+    }).saveRecord(payload);
+  }
+
+  // ==================== FILTER, SORT & RENDER OVERVIEW ====================
+  function parseDurationToMinutes(durStr) {
+    if (!durStr) return 0;
+    let mins = 0;
+    const hrMatch = String(durStr).match(/(\d+)\s*ชั่วโมง/);
+    const minMatch = String(durStr).match(/(\d+)\s*นาที/);
+    if (hrMatch) mins += parseInt(hrMatch[1], 10) * 60;
+    if (minMatch) mins += parseInt(minMatch[1], 10);
+    return mins;
+  }
+
+  function applyRecordFilters() {
+    const fDateISO = document.getElementById('filterDate').value;
+    const fThaiDate = fDateISO ? formatThaiDate(fDateISO) : '';
+    const fMonth = document.getElementById('filterMonth').value;
+    const fYear = document.getElementById('filterYear').value.trim();
+    const fPkg = document.getElementById('filterPackage').value.trim().toLowerCase();
+    const sortBy = document.getElementById('sortRecords').value;
+
+    let filtered = appData.records.filter(rec => {
+      const dateVal = rec.dateStr || '';
+      if (fThaiDate && dateVal !== fThaiDate) return false;
+      if (fMonth && !dateVal.includes(fMonth)) return false;
+      if (fYear && !dateVal.includes(fYear)) return false;
+
+      if (fPkg) {
+        const allPkgs = [rec.pkgSound, rec.pkgLight, rec.pkgFullBand, rec.pkgStage, rec.pkgBandGear].join(' ').toLowerCase();
+        if (!allPkgs.includes(fPkg)) return false;
+      }
+      return true;
+    });
+
+    filtered.sort((a, b) => {
+      if (sortBy === 'date_asc' || sortBy === 'date_desc') {
+        const dA = parseThaiDateToISO(a.dateStr) || '0000-00-00';
+        const dB = parseThaiDateToISO(b.dateStr) || '0000-00-00';
+        return sortBy === 'date_asc' ? dA.localeCompare(dB) : dB.localeCompare(dA);
+      }
+      if (sortBy === 'month_asc') {
+        const mA = THAI_MONTHS.findIndex(m => (a.dateStr || '').includes(m));
+        const mB = THAI_MONTHS.findIndex(m => (b.dateStr || '').includes(m));
+        return mA - mB;
+      }
+      if (sortBy === 'duration_desc' || sortBy === 'duration_asc') {
+        const minA = parseDurationToMinutes(a.durationStr);
+        const minB = parseDurationToMinutes(b.durationStr);
+        return sortBy === 'duration_desc' ? minB - minA : minA - minB;
+      }
+      return b._rowIndex - a._rowIndex;
+    });
+
+    renderRecordsTable(filtered);
+  }
+
+  function renderRecordsTable(records) {
+    const tbody = document.getElementById('recordsTableBody');
+    if (!records.length) {
+      tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">ไม่พบรายการจัดเตรียมงานแสดงที่ตรงกับเงื่อนไข</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = records.map((r, index) => {
+      const pkgBadges = [];
+      const catPairs = [
+        ['Sound', r.pkgSound],
+        ['Light', r.pkgLight],
+        ['Full Band', r.pkgFullBand],
+        ['Stage', r.pkgStage],
+        ['Band Gear', r.pkgBandGear]
+      ];
+      catPairs.forEach(([cat, val]) => {
+        if (val && val !== 'ไม่มี' && val !== '-') {
+          pkgBadges.push(`<span class="inline-block bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs px-2 py-0.5 rounded-md mr-1 mb-1"><b>${cat}:</b> ${val}</span>`);
+        }
+      });
+      const pkgDisplay = pkgBadges.length > 0 ? pkgBadges.join('') : '<span class="text-slate-400 text-xs">ไม่มี</span>';
+      const sTime = r.startTime || '-';
+      const eTime = r.endTime || '-';
+
+      return `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-3.5 px-4 text-center font-bold text-slate-600">${index + 1}</td>
+          <td class="py-3.5 px-4 font-medium text-slate-800 whitespace-nowrap">
+            <div>${r.dateStr || '-'}</div>
+            <div class="text-xs text-slate-500"><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>${r.location || '-'} (${r.province || '-'})</div>
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <div class="font-semibold text-slate-700">${sTime} - ${eTime} น.</div>
+            <div class="text-xs text-indigo-600 font-medium">(${r.durationStr || '-'})</div>
+          </td>
+          <td class="py-3.5 px-4 max-w-xs">${pkgDisplay}</td>
+          <td class="py-3.5 px-4 text-center whitespace-nowrap">
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs">
+              <i class="fa-solid fa-users mr-1"></i>${r.totalStaffCount || 0} คน
+            </span>
+          </td>
+          <td class="py-3.5 px-4 text-center whitespace-nowrap space-x-1">
+            <button onclick="viewRecordDetailById('${r.id}')" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-medium shadow-sm transition">
+              <i class="fa-solid fa-eye mr-1"></i> รายละเอียด
+            </button>
+            ${currentRole === 'admin' ? `
+              <button onclick="openRecordModalById('${r.id}')" class="px-2.5 py-1.5 bg-amber-100 text-amber-700 hover:bg-amber-200 rounded-xl text-xs font-medium" title="แก้ไข">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button onclick="confirmDelete('record', ${r._rowIndex})" class="px-2.5 py-1.5 bg-rose-100 text-rose-700 hover:bg-rose-200 rounded-xl text-xs font-medium" title="ลบ">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            ` : ''}
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function viewRecordDetailById(id) {
+    const r = appData.records.find(item => item.id === id);
+    if (!r) return;
+
+    const teamBoxesHtml = TEAMS_CONFIG.map(t => {
+      const val = r[t.field] || '-';
+      const count = (val && val !== '-') ? val.split(',').map(s => s.trim()).filter(Boolean).length : 0;
+      return `<div class="p-2.5 ${t.boxClass} rounded-lg border"><b>${t.label} (${count} คน):</b> ${val}</div>`;
+    }).join('');
+
+    const body = document.getElementById('detailModalBody');
+    body.innerHTML = `
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+        <div><span class="text-slate-500 text-xs block">วันเดือนปี</span><strong class="text-slate-800 text-base">${r.dateStr || '-'}</strong></div>
+        <div><span class="text-slate-500 text-xs block">เวลาเริ่มต้นสิ้นสุด</span><strong class="text-indigo-600 text-base">${r.startTime || '-'} - ${r.endTime || '-'} น. (${r.durationStr || '-'})</strong></div>
+        <div><span class="text-slate-500 text-xs block">สถานที่</span><strong class="text-slate-800">${r.location || '-'}</strong></div>
+        <div><span class="text-slate-500 text-xs block">จังหวัด</span><strong class="text-slate-800">${r.province || '-'}</strong></div>
+      </div>
+
+      <div class="space-y-2">
+        <h4 class="font-bold text-indigo-700 border-b pb-1"><i class="fa-solid fa-boxes-stacked mr-1"></i> Package ที่ใช้</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <div class="p-2.5 bg-slate-50 rounded-lg border"><b>Sound:</b> ${r.pkgSound || 'ไม่มี'}</div>
+          <div class="p-2.5 bg-slate-50 rounded-lg border"><b>Light:</b> ${r.pkgLight || 'ไม่มี'}</div>
+          <div class="p-2.5 bg-slate-50 rounded-lg border"><b>Full Band:</b> ${r.pkgFullBand || 'ไม่มี'}</div>
+          <div class="p-2.5 bg-slate-50 rounded-lg border"><b>Stage:</b> ${r.pkgStage || 'ไม่มี'}</div>
+          <div class="p-2.5 bg-slate-50 rounded-lg border sm:col-span-2"><b>Band Gear:</b> ${r.pkgBandGear || 'ไม่มี'}</div>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between border-b pb-1">
+          <h4 class="font-bold text-indigo-700"><i class="fa-solid fa-people-group mr-1"></i> ทีมดำเนินงานและจำนวนคนแยกตามทีม</h4>
+          <span class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full text-xs font-bold">รวม ${r.totalStaffCount || 0} คน</span>
+        </div>
+        <div class="space-y-2 text-xs">${teamBoxesHtml}</div>
+      </div>
+    `;
+    document.getElementById('detailModal').classList.remove('hidden');
+  }
+
+  function closeDetailModal() {
+    document.getElementById('detailModal').classList.add('hidden');
+  }
+</script>
+</body>
+</html>
